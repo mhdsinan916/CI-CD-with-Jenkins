@@ -358,56 +358,81 @@ mvn -version
 git --version
 docker --version
 ```
-Step 7 — Configure SSH Authentication for the Build Agent
+
+## Step 7 — Configure SSH Authentication for the Build Agent
+
 Execute on the Jenkins controller.
 
+```bash
 sudo -u jenkins mkdir -p /var/lib/jenkins/.ssh
 
 sudo -u jenkins ssh-keygen \
     -t ed25519 \
     -f /var/lib/jenkins/.ssh/agent_key \
     -N ""
+```
+
 Display the public key.
 
+```bash
 sudo cat /var/lib/jenkins/.ssh/agent_key.pub
+```
+
 On the build agent, create the SSH directory.
 
+```bash
 sudo install -d \
     -m 700 \
     -o jenkins-agent \
     -g jenkins-agent \
     /home/jenkins-agent/.ssh
+```
+
 Add the public key to:
 
+```text
 /home/jenkins-agent/.ssh/authorized_keys
+```
+
 Configure permissions.
 
+```bash
 sudo chown jenkins-agent:jenkins-agent \
     /home/jenkins-agent/.ssh/authorized_keys
 
 sudo chmod 600 \
     /home/jenkins-agent/.ssh/authorized_keys
+```
+
 Verify the agent server's SSH host key fingerprint using a trusted administration channel.
 
 Test the connection from the controller.
 
+```bash
 sudo -u jenkins ssh \
     -i /var/lib/jenkins/.ssh/agent_key \
     jenkins-agent@AGENT_IP
-Step 8 — Add SSH Credentials to Jenkins
+```
+
+## Step 8 — Add SSH Credentials to Jenkins
+
 Navigate to:
 
+```text
 Manage Jenkins
     → Credentials
     → System
     → Global credentials
     → Add Credentials
+```
+
 Configure:
 
-Field	Value
-Kind	SSH Username with private key
-ID	jenkins-agent-ssh
-Username	jenkins-agent
-Private Key	Contents of agent_key
-Never commit the private key to GitHub.
+| Field | Value |
+| :--- | :--- |
+| Kind | SSH Username with private key |
+| ID | jenkins-agent-ssh |
+| Username | jenkins-agent |
+| Private Key | Contents of agent_key |
 
+Never commit the private key to GitHub.
