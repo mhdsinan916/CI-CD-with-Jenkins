@@ -246,4 +246,8 @@ Complete the initial setup:
 4. Configure the Jenkins instance URL.
 5. Complete the installation.
 
+   ### Dashboard
+![Dashboard](screenshots/jenkis1.png)
+![Dashboard](screenshots/jenkis2.png)
+
 
