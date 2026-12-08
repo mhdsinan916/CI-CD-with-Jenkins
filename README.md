@@ -250,4 +250,113 @@ Complete the initial setup:
 ![Dashboard](screenshots/jenkis1.png)
 ![Dashboard](screenshots/jenkis2.png)
 
+## Step 4 — Install Required Jenkins Plugins
+
+Navigate to:
+
+```text
+Manage Jenkins → Plugins → Available plugins
+```
+
+Install the following plugins.
+
+| Plugin | Purpose |
+| :--- | :--- |
+| Pipeline | Pipeline automation |
+| Git | Git repository integration |
+| GitHub | GitHub integration |
+| GitHub Branch Source | Multibranch pipelines |
+| Credentials Binding | Secure credential injection |
+| SSH Build Agents | Distributed SSH agents |
+| SSH Agent | SSH authentication in pipelines |
+| JUnit | Test report publishing |
+| Pipeline: Stage View | Pipeline visualization |
+| Matrix Authorization Strategy | Granular access control |
+| Email Extension | Email notifications |
+| Workspace Cleanup | Workspace management |
+| Timestamper | Build log timestamps |
+
+Restart Jenkins if required.
+
+## Step 5 — Configure Jenkins Security
+
+Navigate to:
+
+```text
+Manage Jenkins → Security
+```
+
+Configure the following:
+
+- Disable public user registration.
+- Disable anonymous access.
+- Enable Matrix-based security.
+- Restrict administrative permissions.
+- Retain CSRF protection.
+- Configure authenticated user permissions.
+- Use HTTPS when exposing Jenkins through a reverse proxy.
+
+Create separate Jenkins accounts for:
+
+| User | Responsibility |
+| :--- | :--- |
+| jenkins-admin | Jenkins administration |
+| developer | Build execution and pipeline access |
+| release-manager | Production deployment approval |
+
+Grant the release manager the necessary job access and approval permissions.
+
+Ensure the administrator retains full administrative access before saving authorization changes.
+
+## Step 6 — Prepare the Jenkins Build Agent
+
+Execute on the Jenkins agent server.
+
+```bash
+sudo apt update
+
+sudo apt install -y \
+    openjdk-21-jdk \
+    maven \
+    git \
+    docker.io \
+    openssh-server
+```
+
+Start Docker.
+
+```bash
+sudo systemctl enable --now docker
+```
+
+Create a dedicated Jenkins agent user.
+
+```bash
+sudo adduser --disabled-password --gecos "" jenkins-agent
+```
+
+Add the agent user to the Docker group.
+
+```bash
+sudo usermod -aG docker jenkins-agent
+```
+
+Create the agent working directory.
+
+```bash
+sudo mkdir -p /opt/jenkins-agent
+
+sudo chown -R jenkins-agent:jenkins-agent \
+    /opt/jenkins-agent
+```
+
+Verify installed tools.
+
+```bash
+java -version
+mvn -version
+git --version
+docker --version
+```
+
 
