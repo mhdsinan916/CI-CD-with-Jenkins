@@ -67,7 +67,11 @@ flowchart TD
 
     Q --> S[Notifications]
     R --> S
+
 ```
+### Architecture
+![Architecture](screenshots/jenkisarch.png)
+   
 
 ## 4. Technology Stack
 
@@ -242,6 +246,4 @@ Complete the initial setup:
 4. Configure the Jenkins instance URL.
 5. Complete the installation.
 
-### Architecture
-![Architecture](screenshots/jenkisarch.png)
-   
+
