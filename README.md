@@ -241,3 +241,7 @@ Complete the initial setup:
 3. Create an administrator account.
 4. Configure the Jenkins instance URL.
 5. Complete the installation.
+
+### Architecture
+![Architecture](screenshots/jenkisarch.png)
+   
