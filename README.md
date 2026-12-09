@@ -413,6 +413,9 @@ sudo -u jenkins ssh \
     -i /var/lib/jenkins/.ssh/agent_key \
     jenkins-agent@AGENT_IP
 ```
+### connection
+![connecting](screenshots/jkconnect.png)
+   
 
 ## Step 8 — Add SSH Credentials to Jenkins
 
