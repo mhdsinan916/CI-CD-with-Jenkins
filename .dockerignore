@@ -1,0 +1,8 @@
+.git
+.github
+src
+scripts
+README.md
+Jenkinsfile
+target/*
+!target/enterprise-app.jar
