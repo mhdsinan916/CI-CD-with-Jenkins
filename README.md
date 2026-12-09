@@ -474,5 +474,180 @@ Manage Jenkins → Nodes → Built-In Node → Configure
 This prevents application builds from running directly on the Jenkins controller.
 ### node
 ![connecting](screenshots/jknode.png)
-   
+
+
+## Step 10 — Build and Test the Application Manually
+
+
+Run the unit tests locally if Java and Maven are installed.
+
+```bash
+mvn clean test
+```
+
+Expected result:
+
+```text
+Tests run: 1
+Failures: 0
+Errors: 0
+BUILD SUCCESS
+```
+```bash
+mvn clean package
+```
+
+Verify the generated artifact.
+
+```bash
+ls -lh target/
+```
+
+Expected artifact:
+
+```text
+target/enterprise-app.jar
+```
+
+Run the application.
+
+```bash
+java -jar target/enterprise-app.jar
+```
+
+Open another terminal and test the application.
+
+```bash
+curl http://localhost:8080
+```
+
+```bash
+curl http://localhost:8080/actuator/health
+```
+
+Expected health response:
+
+```json
+{"status":"UP"}
+```
+
+Stop the manually started application after testing.
+
+
+## Step 11 — Configure Docker Hub Registry
+
+Create a Docker Hub repository named:
+
+```text
+enterprise-app
+```
+
+Create a Docker Hub access token with the permissions required to publish images.
+
+Navigate to Jenkins Credentials and create:
+
+| Field | Value |
+| :--- | :--- |
+| Kind | Username with password |
+| ID | dockerhub-credentials |
+| Username | Docker Hub username |
+| Password | Docker Hub access token |
+
+Do not use plaintext registry passwords inside Jenkinsfiles.
+
+For this lab, a public image repository simplifies deployment.
+
+For private repositories, configure separate read-only registry credentials on the deployment servers.
+
+### Docker Hub
+![connecting](screenshots/dockerrep.png)
+![connecting](screenshots/dktoken.png)
+
+
+## Step 12 — Prepare Staging and Production Servers
+
+Execute on both deployment servers.
+
+```bash
+sudo apt update
+
+sudo apt install -y \
+    docker.io \
+    curl \
+    openssh-server
+```
+
+Enable Docker and SSH.
+
+```bash
+sudo systemctl enable --now docker
+sudo systemctl enable --now ssh
+```
+
+Create a dedicated deployment user.
+
+```bash
+sudo adduser --disabled-password --gecos "" deploy
+```
+
+Grant Docker access.
+
+```bash
+sudo usermod -aG docker deploy
+```
+
+Create the deployment directory.
+
+```bash
+sudo mkdir -p /opt/enterprise-app
+
+sudo chown deploy:deploy /opt/enterprise-app
+```
+
+Verify Docker.
+
+```bash
+sudo -u deploy docker ps
+```
+
+The deployment user has root-equivalent Docker privileges and must be treated as a privileged service account.
+
+## Step 13 — Configure Deployment SSH Credentials
+
+Generate a dedicated deployment SSH key on a trusted administration machine.
+
+```bash
+ssh-keygen -t ed25519 -f jenkins_deploy_key
+```
+
+Use a passphrase if supported by your credential workflow.
+
+Add the public key to the deployment user's `authorized_keys` file on both deployment servers.
+
+Configure the required ownership and permissions.
+
+```bash
+sudo chown -R deploy:deploy /home/deploy/.ssh
+
+sudo chmod 700 /home/deploy/.ssh
+
+sudo chmod 600 /home/deploy/.ssh/authorized_keys
+```
+
+Add the private key to Jenkins Credentials.
+
+| Field | Value |
+| :--- | :--- |
+| Kind | SSH Username with private key |
+| ID | deployment-ssh-key |
+| Username | deploy |
+| Private Key | Deployment private key |
+
+Configure verified SSH host keys in the Jenkins agent user's `known_hosts` file.
+
+Do not disable SSH host key verification.
+
+For stronger environment isolation, use separate staging and production deployment keys.
+
+
 
