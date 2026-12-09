@@ -439,3 +439,40 @@ Configure:
 | Private Key | Contents of agent_key |
 
 Never commit the private key to GitHub.
+## Step 9 — Register the Jenkins Build Agent
+
+Navigate to:
+
+```text
+Manage Jenkins → Nodes → New Node
+```
+
+Configure:
+
+| Field | Value |
+| :--- | :--- |
+| Node Name | linux-build-agent |
+| Type | Permanent Agent |
+| Number of Executors | 1 |
+| Remote Root Directory | /opt/jenkins-agent |
+| Labels | linux docker maven |
+| Launch Method | Launch agents via SSH |
+| Host | AGENT_IP |
+| Credentials | jenkins-agent-ssh |
+| Host Key Verification | Verified known host or manually provided key |
+
+Save and launch the agent.
+
+Verify that the agent status is online.
+
+After confirming the agent works, configure the Jenkins built-in node with zero executors.
+
+```text
+Manage Jenkins → Nodes → Built-In Node → Configure
+```
+
+This prevents application builds from running directly on the Jenkins controller.
+### node
+![connecting](screenshots/jknode.png)
+   
+
