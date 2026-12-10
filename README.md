@@ -531,6 +531,41 @@ Expected health response:
 {"status":"UP"}
 ```
 
+Verify Docker.
+
+```bash
+sudo -u deploy docker ps
+```
+
+Build the Docker image.
+
+```bash
+docker build -t enterprise-app:local .
+```
+
+Run the container.
+
+```bash
+docker run -d \
+    --name enterprise-app-test \
+    -p 8090:8080 \
+    enterprise-app:local
+```
+
+Validate the container.
+
+```bash
+docker ps
+docker logs enterprise-app-test
+curl http://localhost:8090/actuator/health
+```
+
+Remove the test container.
+
+```bash
+docker rm -f enterprise-app-test
+```
+
 Stop the manually started application after testing.
 
 
@@ -604,12 +639,6 @@ sudo mkdir -p /opt/enterprise-app
 sudo chown deploy:deploy /opt/enterprise-app
 ```
 
-Verify Docker.
-
-```bash
-sudo -u deploy docker ps
-```
-
 The deployment user has root-equivalent Docker privileges and must be treated as a privileged service account.
 
 ## Step 13 — Configure Deployment SSH Credentials
@@ -633,6 +662,8 @@ sudo chmod 700 /home/deploy/.ssh
 
 sudo chmod 600 /home/deploy/.ssh/authorized_keys
 ```
+### Credentials
+![Credentials](screenshots/credn.png)
 
 Add the private key to Jenkins Credentials.
 
@@ -650,4 +681,166 @@ Do not disable SSH host key verification.
 For stronger environment isolation, use separate staging and production deployment keys.
 
 
+## Step 14 — Create the Jenkins Pipeline Job
 
+Navigate to:
+
+```text
+Jenkins Dashboard → New Item
+```
+
+Configure:
+
+| Field | Value |
+| :--- | :--- |
+| Item Name | enterprise-cicd-pipeline |
+| Job Type | Pipeline |
+| Definition | Pipeline script from SCM |
+| SCM | Git |
+| Repository URL | GitHub application repository |
+| Branch Specifier | */main |
+| Script Path | Jenkinsfile |
+
+For private repositories, configure appropriate GitHub repository credentials.
+
+Save the pipeline.
+
+Select:
+
+```text
+Build Now
+```
+
+## Step 15 — Validate the Pipeline Execution
+
+Verify the following pipeline stages.
+
+| Stage | Expected Result |
+| :--- | :--- |
+| Checkout | Source code retrieved |
+| Compile | Java compilation successful |
+| Unit Testing | All tests passed |
+| Package Application | JAR artifact generated |
+| Build Docker Image | Container image created |
+| Publish Docker Image | Image pushed to Docker Hub |
+| Deploy to Staging | Staging container running |
+| Staging Validation | Health and version checks passed |
+| Production Approval | Authorized approval received |
+| Deploy to Production | Production container running |
+| Production Validation | Health and version checks passed |
+
+Navigate to the Jenkins build page and inspect:
+
+- Console Output.
+- Stage View.
+- Test Results.
+- Build Artifacts.
+- Build Duration.
+- Build History.
+### build
+![approve](screenshots/approve.png)
+![staging](screenshots/jkstag.png)
+![build](screenshots/bild.png)
+![productionn](screenshots/prodt.png)
+
+
+## Step 16 — Configure GitHub Webhooks
+
+Open the GitHub application repository.
+
+Navigate to:
+
+```text
+Settings → Webhooks → Add webhook
+```
+
+Configure:
+
+| Field | Value |
+| :--- | :--- |
+| Payload URL | https://JENKINS_DOMAIN/github-webhook/ |
+| Content Type | application/json |
+| Secret | Strong webhook secret |
+| Events | Push events |
+| Active | Enabled |
+
+Configure the matching webhook secret in the Jenkins GitHub integration.
+
+Open the Jenkins pipeline configuration.
+
+Enable:
+
+```text
+GitHub hook trigger for GITScm polling
+```
+
+Save the configuration.
+
+Make a test commit.
+
+```bash
+git commit --allow-empty -m "test: verify GitHub webhook"
+
+git push origin main
+```
+
+Verify that Jenkins automatically starts a new build.
+
+
+## Step 17 — Configure SCM Polling as an Alternative
+
+If the Jenkins controller cannot receive GitHub webhooks, configure:
+
+```text
+Build Triggers → Poll SCM
+```
+
+Use:
+
+```text
+H/5 * * * *
+```
+
+Jenkins checks the repository approximately every five minutes and starts a build when changes are detected.
+
+Use either the webhook or polling strategy as appropriate for the environment.
+
+## Step 18 — Validate Staging and Production Deployments
+
+Access the staging application.
+
+```bash
+curl http://STAGING_SERVER_IP:8081
+```
+
+```bash
+curl http://STAGING_SERVER_IP:8081/version
+```
+
+```bash
+curl http://STAGING_SERVER_IP:8081/actuator/health
+```
+
+Access the production application.
+
+```bash
+curl http://PRODUCTION_SERVER_IP:8082
+```
+
+```bash
+curl http://PRODUCTION_SERVER_IP:8082/version
+```
+
+```bash
+curl http://PRODUCTION_SERVER_IP:8082/actuator/health
+```
+
+Verify the running containers on each deployment server.
+
+```bash
+docker ps
+docker images
+docker logs enterprise-production
+```
+
+Verify that staging and production use the same versioned application image after approval.
