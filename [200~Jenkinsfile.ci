@@ -1,0 +1,59 @@
+pipeline {
+
+    agent {
+        label 'linux && maven'
+    }
+
+    options {
+
+        timestamps()
+
+        disableConcurrentBuilds()
+
+    }
+
+    stages {
+
+        stage('Checkout') {
+
+            steps {
+
+                checkout scm
+
+            }
+
+        }
+
+        stage('Build and Test') {
+
+            steps {
+
+                sh 'mvn -B clean verify'
+
+            }
+
+            post {
+
+                always {
+
+                    junit 'target/surefire-reports/*.xml'
+
+                }
+
+            }
+
+        }
+
+    }
+
+    post {
+
+        always {
+
+            deleteDir()
+
+        }
+
+    }
+
+}
